@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<title>车贸司南 · UI V3 交互演示</title>
+<style>
+:root{
+  --bg:#F4F6F9;--card:#fff;--t1:#16202C;--t2:#5E6B7A;--t3:#98A2B0;--line:#EDF0F4;
+  --brand:#2456D6;--brand2:#3B6FF0;--brand-soft:#EAF0FF;--navy:#0F2744;
+  --warn:#C2410C;--warn-soft:#FFF1E6;--ok:#15803D;--ok-soft:#E7F6EE;--bad:#DC2626;--bad-soft:#FDECEC;
+  --gold:#A86A12;--gold-soft:#FFF6E3;--teal:#0E9F8E;--teal-soft:#E3F6F3;--gray-soft:#F1F3F6;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#E7EBF0;color:var(--t1);font-size:14px}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:var(--t1)}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ---------- 外框 ---------- */
+.stage{min-height:100%;display:flex;justify-content:center;align-items:flex-start;gap:48px;padding:36px 24px}
+.panel{width:300px;position:sticky;top:36px}
+.panel h1{font-size:20px;margin-bottom:4px}
+.panel .ver{font-size:12px;color:var(--t2);margin-bottom:22px}
+.panel h3{font-size:12px;color:var(--t2);font-weight:600;margin:20px 0 8px;letter-spacing:.5px}
+.roles{display:flex;flex-direction:column;gap:8px}
+.roles button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#fff;text-align:left;border:1.5px solid transparent}
+.roles button b{display:block;font-size:14px}.roles button span{font-size:12px;color:var(--t2)}
+.roles button.on{border-color:var(--brand);background:var(--brand-soft)}
+.roles .dot{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+.script{font-size:12.5px;color:var(--t2);line-height:1.75;background:#fff;border-radius:12px;padding:12px 14px}
+.script ol{padding-left:18px}.script b{color:var(--t1)}
+.reset{margin-top:12px;width:100%;padding:10px;border-radius:10px;background:#fff;color:var(--t2);font-size:13px}
+.disclaimer{margin-top:14px;font-size:11.5px;color:#9a5b2e;line-height:1.6}
+.phone{width:390px;height:844px;border-radius:52px;background:#0d0f12;padding:12px;box-shadow:0 30px 60px rgba(15,30,60,.22);flex-shrink:0}
+.device{width:100%;height:100%;border-radius:41px;overflow:hidden;position:relative;background:var(--bg);display:flex;flex-direction:column}
+.sbar{height:46px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:15px;font-weight:600;position:relative;z-index:5}
+.sbar.dark{color:#fff}
+.app{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.pb-tab{padding-bottom:96px}.pb-dock{padding-bottom:110px}
+
+/* 手机全屏 */
+body.mobile{background:var(--bg)}
+body.mobile .stage{padding:0;display:block}
+body.mobile .panel{display:none}
+body.mobile .phone{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+body.mobile .device{border-radius:0}
+body.mobile .sbar{display:none}
+.mrole{display:none;position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:10px;z-index:99;background:rgba(22,32,44,.82);color:#fff;font-size:12px;padding:6px 11px;border-radius:14px;backdrop-filter:blur(6px)}
+body.mobile .mrole{display:block}
+
+/* ---------- 通用组件 ---------- */
+.hdr{padding:8px 20px 14px;display:flex;justify-content:space-between;align-items:center}
+.hdr .h1{font-size:22px;font-weight:700;letter-spacing:.2px}
+.hdr .h1 small{display:block;font-size:13px;color:var(--t2);font-weight:400;margin-top:4px;letter-spacing:0}
+.iconbtn{width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;position:relative;color:var(--t1)}
+.iconbtn .badge{position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#F04438;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;border:2px solid #fff;box-sizing:content-box}
+.nav{height:48px;display:flex;align-items:center;padding:0 8px;position:relative;flex-shrink:0;background:var(--bg)}
+.nav .back{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.nav .ttl{position:absolute;left:60px;right:60px;text-align:center;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .rt{margin-left:auto;font-size:13px;color:var(--t2);padding-right:10px}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 10px}
+.sec b{font-size:16px}.sec a,.sec .lnk{font-size:13px;color:var(--t2);display:flex;align-items:center;gap:2px;cursor:pointer}
+.card{background:var(--card);border-radius:var(--r);margin:0 16px 10px}
+.pad{padding:16px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.nm{font-size:15px;font-weight:650;line-height:1.35}
+.sub{font-size:12.5px;color:var(--t2);margin-top:3px;line-height:1.45}
+.muted{color:var(--t3)}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11.5px;padding:3px 8px;border-radius:6px;white-space:nowrap;font-weight:600;flex-shrink:0;align-self:flex-start}
+.t-pending{background:var(--gray-soft);color:var(--t2)}
+.t-warning{background:var(--warn-soft);color:var(--warn)}
+.t-processing{background:var(--brand-soft);color:var(--brand)}
+.t-success{background:var(--ok-soft);color:var(--ok)}
+.t-danger{background:var(--bad-soft);color:var(--bad)}
+.t-disabled{background:var(--gray-soft);color:var(--t3)}
+.t-gold{background:var(--gold-soft);color:var(--gold)}
+.c-warning{color:var(--warn)}.c-processing{color:var(--brand)}.c-success{color:var(--ok)}.c-pending{color:var(--t1)}.c-danger{color:var(--bad)}.c-disabled{color:var(--t3)}
+.thumb{width:64px;height:48px;border-radius:10px;background:linear-gradient(135deg,#EEF2F8,#DFE6F0);display:flex;align-items:center;justify-content:center;color:#8C9AB0;flex-shrink:0}
+.thumb svg{width:28px;height:28px;stroke-width:1.4}
+.seg{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{padding:7px 14px;border-radius:17px;background:#fff;font-size:13px;color:var(--t2);white-space:nowrap}
+.seg button.on{background:var(--t1);color:#fff;font-weight:600}
+.seg button i{font-style:normal;margin-left:3px;opacity:.75}
+.kv{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:11px 16px;font-size:13.5px}
+.kv>span:first-child{color:var(--t2);flex-shrink:0}
+.kv>span:last-child{text-align:right}
+.kv.strong>span:last-child{font-weight:700;font-size:15px}
+.hr{height:1px;background:var(--line);margin:0 16px}
+.empty{padding:36px 20px;text-align:center;color:var(--t3);font-size:13px}
+.empty svg{width:36px;height:36px;stroke-width:1.3;margin-bottom:8px;color:#C5CCD6}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:12px;font-size:15px;font-weight:650;padding:0 22px;white-space:nowrap}
+.btn-pri{background:var(--brand);color:#fff}
+.btn-dark{background:var(--t1);color:#fff}
+.btn-sec{background:var(--gray-soft);color:var(--t1)}
+.btn-ghost{background:#fff;color:var(--t1);border:1px solid #DCE1E8}
+.btn-danger{background:var(--bad-soft);color:var(--bad)}
+.btn-gold{background:#C98A1E;color:#fff}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn-sm{height:30px;padding:0 13px;border-radius:15px;font-size:12.5px}
+
+/* 底部 Tab & 操作区 */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:78px;padding-bottom:18px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:10}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:#9AA3AF;position:relative}
+.tabbar button.on{color:var(--brand);font-weight:600}
+.tabbar button svg{width:23px;height:23px}
+.tabbar .tb{position:absolute;top:6px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:#F04438;color:#fff;font-size:10px;line-height:16px;padding:0 4px;font-weight:600}
+.dock{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px 28px;display:flex;align-items:center;gap:10px;z-index:10}
+.dock .sum{flex:1;min-width:0;font-size:12px;color:var(--t2)}
+.dock .sum b{display:block;font-size:19px;color:var(--t1);margin-top:1px}
+.dock .wait{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2)}
+.dock .grow .btn{width:100%}
+.fab{position:absolute;right:18px;bottom:96px;z-index:9;display:flex;align-items:center;gap:6px;background:var(--t1);color:#fff;padding:0 18px;height:46px;border-radius:23px;font-size:14.5px;font-weight:650;box-shadow:0 10px 24px rgba(16,24,40,.22)}
+.fab svg{width:18px;height:18px;stroke-width:2.2}
+
+/* ---------- 客户首页待办卡 ---------- */
+.todo{margin:0 16px;border-radius:20px;padding:18px;background:linear-gradient(140deg,#1F4FD0 0%,#3B6FF0 100%);color:#fff;position:relative;overflow:hidden}
+.todo:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.07)}
+.todo .k{font-size:12px;opacity:.82;display:flex;justify-content:space-between}
+.todo .t{font-size:19px;font-weight:700;margin:8px 0 3px}
+.todo .m{font-size:13px;opacity:.88}
+.todo .amt{font-size:28px;font-weight:700;margin:14px 0 14px;letter-spacing:.3px}
+.todo .amt small{font-size:12px;font-weight:400;opacity:.8;margin-left:6px;letter-spacing:0}
+.todo .btn{width:100%;background:#fff;color:var(--brand);position:relative;z-index:1}
+.todo-empty{margin:0 16px;border-radius:20px;padding:20px;background:#fff;display:flex;align-items:center;gap:14px}
+.todo-empty .ic{width:46px;height:46px;border-radius:14px;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 16px 0;background:#fff;border-radius:var(--r);padding:14px 4px}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--t1)}
+.quick .qi{width:40px;height:40px;border-radius:12px;background:var(--gray-soft);display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.quick .qi svg{width:21px;height:21px}
+
+/* 迷你履约条 */
+.mini{margin-top:14px}
+.mini .track{height:5px;border-radius:3px;background:#EEF1F5;overflow:hidden}
+.mini .track b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--brand),var(--teal))}
+.mini .lbl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--t3);margin-top:6px}
+.mini .lbl .cur{color:var(--teal);font-weight:700}
+
+/* ---------- 详情 Hero ---------- */
+.hero{margin:0 16px;background:#fff;border-radius:20px;padding:18px}
+.hero .st{font-size:21px;font-weight:700}
+.hero .why{font-size:13.5px;color:var(--t2);margin-top:7px;line-height:1.6}
+.hero .who{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.hero .who span{font-size:12px;padding:5px 9px;border-radius:8px;background:var(--gray-soft);color:var(--t2);display:flex;align-items:center;gap:4px}
+.hero .who span.me{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.hero .who svg{width:13px;height:13px}
+.steps{display:flex;justify-content:space-between;margin-top:18px;position:relative}
+.steps:before{content:"";position:absolute;left:14px;right:14px;top:10px;height:2px;background:#E8EBF0}
+.steps .fill{position:absolute;left:14px;top:10px;height:2px;background:var(--brand)}
+.stp{position:relative;text-align:center;font-size:11px;color:var(--t3);width:54px}
+.stp i{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#E8EBF0;margin:0 auto 5px;border:4px solid #fff;box-sizing:content-box;margin-top:-4px}
+.stp.d{color:var(--brand)}.stp.d i{background:var(--brand)}
+.stp.d i:after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.stp.c{color:var(--warn);font-weight:700}.stp.c i{background:#F97316;box-shadow:0 0 0 4px #FFE6D3}
+
+/* 折叠组 */
+details.acc{background:#fff;border-radius:var(--r);margin:10px 16px 0}
+details.acc summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary .st{font-size:14.5px;font-weight:650;flex:1}
+details.acc summary .sv{font-size:13px;color:var(--t2)}
+details.acc summary .chev{transition:transform .2s;color:var(--t3)}
+details.acc[open] summary .chev{transform:rotate(90deg)}
+details.acc[open] summary{border-bottom:1px solid var(--line)}
+details.acc .body{padding:4px 0 8px}
+.acc-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--gray-soft);color:var(--t2)}
+.acc-ic svg{width:17px;height:17px}
+
+/* 履约时间线（方向 B） */
+.tl-card{margin:10px 16px 0;background:#fff;border-radius:var(--r);overflow:hidden}
+.tl-head{background:var(--navy);color:#fff;padding:16px}
+.tl-head .k{font-size:12px;opacity:.7}
+.tl-head .t{font-size:18px;font-weight:700;margin-top:3px;display:flex;align-items:center;gap:8px}
+.lane{position:relative;height:30px;margin-top:14px}
+.lane .ln{position:absolute;left:4px;right:4px;top:13px;border-top:2px dashed rgba(255,255,255,.28)}
+.lane .lf{position:absolute;left:4px;top:12px;height:4px;border-radius:2px;background:#2EC4B6}
+.lane .shp{position:absolute;top:2px;color:#fff;transform:translateX(-50%)}
+.lane .shp svg{width:22px;height:22px}
+.lane .pt{position:absolute;top:10px;width:9px;height:9px;border-radius:50%;background:#355175;transform:translateX(-50%)}
+.lane .pt.d{background:#2EC4B6}
+.tl{padding:16px 16px 4px}
+.tli{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.tli:before{content:"";position:absolute;left:7px;top:18px;bottom:0;width:2px;background:#E5E9EF}
+.tli:last-child:before{display:none}
+.tli .dt{width:16px;height:16px;border-radius:50%;background:#D6DCE4;flex-shrink:0;margin-top:2px;border:3px solid #fff;box-shadow:0 0 0 1px #D6DCE4;box-sizing:border-box}
+.tli.d .dt{background:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+.tli.d:before{background:var(--navy)}
+.tli.c .dt{background:#2EC4B6;box-shadow:0 0 0 4px #CDF3EF}
+.tli .tx{flex:1}
+.tli .tx b{font-size:14px;display:block;font-weight:600}
+.tli .tx span{font-size:12px;color:var(--t2)}
+.tli.f .tx b{color:var(--t3);font-weight:500}
+.vid{margin-top:9px;width:168px;height:94px;border-radius:12px;background:linear-gradient(135deg,#25476F,#0F2744);color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;cursor:pointer;position:relative}
+.vid .pl{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+.vid .pl svg{width:14px;height:14px;fill:#fff;stroke:none}
+.vid em{position:absolute;right:8px;bottom:6px;font-style:normal;font-size:11px;opacity:.8}
+
+/* 资金卡（方向 C 浅色） */
+.money{margin:0 16px;background:#fff;border-radius:20px;padding:18px}
+.money .k{font-size:12.5px;color:var(--t2);display:flex;align-items:center;gap:6px}
+.money .v{font-size:30px;font-weight:700;margin:6px 0 2px;letter-spacing:.2px}
+.money .v small{font-size:15px;color:var(--t3);font-weight:500}
+.money .chg{font-size:12.5px;color:var(--ok);display:flex;align-items:center;gap:4px}
+.money .grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.money .grid div{font-size:11.5px;color:var(--t2)}
+.money .grid b{display:block;font-size:15px;color:var(--t1);margin-top:4px}
+.gold{color:var(--gold)!important}
+.lst .li{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.lst .li:last-child{border-bottom:0}
+.lst .amt{text-align:right;font-size:15px;font-weight:650}
+.lst .amt span{display:block;font-size:11.5px;font-weight:500;margin-top:3px}
+.ring{display:flex;gap:18px;align-items:center;margin-top:14px}
+.ring .o{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ring .o div{width:74px;height:74px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.ring .o small{font-size:10.5px;color:var(--t2);font-weight:400}
+.ring .kvs{flex:1}
+.ring .kvs p{display:flex;justify-content:space-between;font-size:12.5px;color:var(--t2);padding:4px 0}
+.ring .kvs p b{color:var(--t1);font-weight:600}
+.banner{margin:0 16px 10px;border-radius:14px;padding:13px 14px;display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer}
+.banner .bi{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.banner .bi svg{width:18px;height:18px}
+.banner.teal{background:var(--teal-soft)}.banner.teal .bi{background:#fff;color:var(--teal)}
+.banner.warn{background:var(--warn-soft)}.banner.warn .bi{background:#fff;color:var(--warn)}
+.banner .go{margin-left:auto;font-weight:650;white-space:nowrap;display:flex;align-items:center}
+.notice{margin:12px 20px 0;font-size:12px;color:var(--t2);line-height:1.6;display:flex;gap:6px}
+.notice svg{width:15px;height:15px;margin-top:2px;color:var(--t3)}
+
+/* 官方 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
+.stats button{background:#fff;border-radius:14px;padding:13px 4px 11px;text-align:center}
+.stats b{display:block;font-size:22px;font-weight:700}
+.stats span{font-size:11.5px;color:var(--t2)}
+.stats .hot b{color:var(--warn)}
+.stats .zero b{color:var(--t3)}
+.queue .qi{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line);cursor:pointer}
+.queue .qi:last-child{border-bottom:0}
+.queue .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.queue .ic svg{width:19px;height:19px}
+.queue .rt{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.queue .age{font-size:11px;color:var(--t3)}
+.queue .age.late{color:var(--bad);font-weight:600}
+.voucher{height:170px;border-radius:12px;background:repeating-linear-gradient(45deg,#F3F5F8 0 12px,#ECEFF3 12px 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--t3);font-size:12.5px;gap:6px;cursor:pointer;border:1px solid var(--line)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.compare div{background:var(--gray-soft);border-radius:12px;padding:12px}
+.compare span{font-size:11.5px;color:var(--t2)}
+.compare b{display:block;font-size:16px;margin-top:4px}
+.vin{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--t1);background:var(--gray-soft);padding:2px 6px;border-radius:5px;display:inline-block;margin:2px 0 2px 4px}
+
+/* 消息 */
+.msg{display:flex;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.msg:last-child{border-bottom:0}
+.msg .mi{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.msg .mi svg{width:19px;height:19px}
+.msg .mi i{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#F04438;border:2px solid #fff}
+.msg .tm{font-size:11.5px;color:var(--t3);white-space:nowrap}
+.msg.read .nm{font-weight:500;color:var(--t2)}
+
+/* 我的 */
+.me-top{display:flex;align-items:center;gap:14px;padding:12px 20px 20px}
+.me-top .av{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#D9E3F5,#BBCBEA);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:700}
+.menu .mi2{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px}
+.menu .mi2:last-child{border-bottom:0}
+.menu .mi2 svg:first-child{color:var(--t2)}
+.menu .mi2 .rv{margin-left:auto;color:var(--t3);font-size:13px;display:flex;align-items:center}
+
+/* 表单 */
+.form .fi{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.form .fi:last-child{border-bottom:0}
+.form .fi label{width:82px;font-size:14px;flex-shrink:0}
+.form .fi label em{color:var(--bad);font-style:normal;margin-left:2px}
+.form .fi input,.form .fi textarea{flex:1;border:0;outline:0;font-size:14.5px;background:none;min-width:0}
+.form .fi input::placeholder,.form .fi textarea::placeholder{color:#B4BCC7}
+.form .fi.col{flex-direction:column;align-items:stretch}
+.form .fi textarea{min-height:76px;resize:none;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.6;background:var(--gray-soft);border-radius:10px;padding:10px 12px}
+.form .hint{font-size:12px;color:var(--t3);margin-top:6px}
+.form .hint.err{color:var(--bad)}
+.stepper{display:flex;align-items:center;margin-left:auto;border:1px solid #DCE1E8;border-radius:10px;overflow:hidden}
+.stepper button{width:36px;height:34px;font-size:18px;color:var(--t2)}
+.stepper span{width:40px;text-align:center;font-weight:600}
+.unit{color:var(--t3);font-size:13px}
+
+/* Sheet / 弹窗 / Toast */
+.mask{position:absolute;inset:0;background:rgba(15,22,32,.45);z-index:30;animation:fade .18s}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;z-index:31;max-height:88%;display:flex;flex-direction:column;animation:up .22s cubic-bezier(.2,.8,.3,1)}
+.sheet .sh{padding:18px 20px 8px;display:flex;align-items:center}
+.sheet .sh b{font-size:17px;flex:1}
+.sheet .sb{overflow-y:auto;padding:4px 20px 12px}
+.sheet .sf{padding:10px 20px 30px;display:flex;gap:10px}
+.sheet .sf .btn{flex:1}
+.grab{width:36px;height:4px;border-radius:2px;background:#DDE2E8;margin:8px auto 0}
+.upload{height:132px;border-radius:14px;border:1.5px dashed #C9D1DC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--t2);font-size:13px;cursor:pointer;background:#FAFBFC}
+.upload.has{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.upload svg{width:26px;height:26px}
+.breakdown{background:var(--gray-soft);border-radius:14px;padding:6px 0;margin:12px 0}
+.breakdown .kv{padding:8px 14px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--t2);margin-top:12px;cursor:pointer;line-height:1.5}
+.chk i{width:18px;height:18px;border-radius:5px;border:1.5px solid #C2CAD5;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center}
+.chk.on i{background:var(--brand);border-color:var(--brand)}
+.chk.on i:after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.doc{background:var(--gray-soft);border-radius:12px;padding:14px;font-size:12.5px;line-height:1.75;color:var(--t2);max-height:180px;overflow-y:auto}
+.doc b{color:var(--t1)}
+.dlg{position:absolute;left:32px;right:32px;top:50%;transform:translateY(-50%);background:#fff;border-radius:18px;z-index:41;padding:22px 20px 16px;animation:pop .18s}
+.dlg b{font-size:17px;display:block;text-align:center}
+.dlg p{font-size:13.5px;color:var(--t2);text-align:center;margin:10px 0 18px;line-height:1.6}
+.dlg .bt{display:flex;gap:10px}.dlg .bt .btn{flex:1;height:44px}
+.dlg-mask{z-index:40}
+.dinput{width:100%;border:1px solid #DCE1E8;border-radius:10px;padding:11px 12px;font-size:14px;outline:0;margin-top:8px}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(22,32,44,.9);color:#fff;padding:12px 18px;border-radius:12px;font-size:13.5px;z-index:60;display:flex;align-items:center;gap:8px;max-width:78%;text-align:center;animation:pop .18s;pointer-events:none}
+.toast svg{width:18px;height:18px;stroke-width:2.4;flex-shrink:0}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1}}
+.dlg{animation:none}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="panel">
+    <h1>车贸司南 · UI V3 演示</h1>
+    <div class="ver">推荐组合：A 任务驱动骨架 + B 履约时间线 + C 资金排版（浅色）</div>
+    <h3>切换角色（数据三端联动）</h3>
+    <div class="roles" id="roles"></div>
+    <h3>建议演示路径</h3>
+    <div class="script"><ol>
+      <li><b>客户</b>：首页待办卡 → 上传保证金凭证</li>
+      <li><b>官方</b>：首页队列 → 审核保证金 → 确认到账</li>
+      <li><b>官方</b>：工单 → 推进履约节点 / 上传车况视频</li>
+      <li><b>客户</b>：订单详情查看运输时间线和视频</li>
+      <li><b>资方</b>：案池签署承接 → 上传打款凭证</li>
+      <li><b>官方</b>：审核资方打款（填写实际打款时间）</li>
+      <li><b>资方</b>：确认官方归还的本息 → 结清</li>
+    </ol></div>
+    <button class="reset" id="reset">↺ 重置演示数据</button>
+    <div class="disclaimer">车型、金额、利息、日期都是示意数据；利息和应付金额在正式实现中一律以服务端核算为准。本 demo 只演示展示层和交互，不代表接口、权限或状态机的改动。</div>
+  </aside>
+  <div class="phone"><div class="device">
+    <div class="sbar" id="sbar"><span>9:41</span><span>●●● 􀙇 100%</span></div>
+    <div class="app" id="app"></div>
+  </div></div>
+</div>
+<button class="mrole" id="mrole"></button>
+
+<script>
+/* ================= 图标 ================= */
+const P = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  right:'<path d="m9 18 6-6-6-6"/>', left:'<path d="m15 18-6-6 6-6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  car:'<path d="M5 17H3v-4.5l2-5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5l2 5V17h-2"/><path d="M3 12.5h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  ship:'<path d="M2 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M4 17 3 12l9-3 9 3-1 5"/><path d="M6 10.5V6h12v4.5M12 9V3"/>',
+  doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+  yuan:'<path d="m7 4 5 7 5-7M12 11v9M8 12h8M8 16h8"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  play:'<path d="M7 4v16l13-8z"/>',
+  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+  trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  anchor:'<circle cx="12" cy="5" r="3"/><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/>',
+  video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  wallet:'<path d="M20 7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1"/><circle cx="16.5" cy="14" r="1"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  report:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  sign:'<path d="M3 17c3-3 4-9 6-9s1 7 3 7 2-3 4-3 2 2 5 2"/><path d="M3 21h18"/>',
+  swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
+};
+const I = new Proxy({}, {get:(_,k)=>`<svg class="i" viewBox="0 0 24 24">${P[k]||''}</svg>`});
+
+/* ================= 业务展示映射（取自 packages/presentation） ================= */
+const BASE = {
+  pending_official:['待确认需求','pending','整理报价并提交客户草签'],
+  pending_customer_confirm:['待客户草签','warning','等待客户确认电子合同'],
+  pending_internal_review:['待内部审核','processing','客户已草签，等待内部审核'],
+  pending_deposit:['待客户支付保证金','warning','等待客户支付保证金'],
+  pending_deposit_verify:['待确认保证金','processing','核验保证金到账'],
+  purchasing_exporting:['采购/出口中','processing','推进履约后转入待付尾款'],
+  pending_customer_payment:['待支付尾款','warning','等待客户支付尾款'],
+  pending_final_payment_verify:['待确认尾款','processing','核验客户尾款到账'],
+  completed:['已完成','success','主流程已完成'],
+  cancelled:['已取消','disabled','工单已取消'],
+};
+const CUST = {
+  pending_official:['待官方确认','pending','等待平台确认购车需求'],
+  pending_customer_confirm:['待客户确认','warning','请确认电子合同（草签）'],
+  pending_internal_review:['合同审核中','processing','平台正在审核已草签合同'],
+  pending_deposit:['待支付保证金','warning','请提交保证金凭证'],
+  pending_deposit_verify:['待确认保证金','processing','平台正在确认保证金到账'],
+  purchasing_exporting:['采购/出口中','processing','车辆采购与出口处理中'],
+  pending_customer_payment:['待支付尾款','warning','请按工单支付尾款'],
+  pending_final_payment_verify:['尾款确认中','processing','平台正在确认尾款'],
+};
+const FIN = {
+  pending:['待确认投资','pending','等待资方接单'],
+  pending_funder_payout:['待提交打款','warning','上传打款凭证'],
+  pending_funder_payout_verify:['待审打款','processing','官方审核打款凭证'],
+  active:['投资中','processing','计息中'],
+  pending_funder_repay_confirm:['待确认回款','warning','等待资方确认回款'],
+  settled:['已结清','success','投资已结清'],
+};
+const STAGES = ['ordered','left_factory','arrived_pol','ocean_in_transit','arrived_pod','awaiting_customs'];
+const STAGE_L = {ordered:'下订单',left_factory:'出厂',arrived_pol:'到达出发港',ocean_in_transit:'海运在途',arrived_pod:'到达目的港',awaiting_customs:'待清关'};
+const STAGE_S = {ordered:'下单',left_factory:'出厂',arrived_pol:'出发港',ocean_in_transit:'海运',arrived_pod:'目的港',awaiting_customs:'清关'};
+const st = (o, role) => { const a = (role==='customer' && CUST[o.status]) || BASE[o.status] || [o.status,'pending','']; return {label:a[0],tone:a[1],hint:a[2]}; };
+const fst = c => { const a = FIN[c.status]; return {label:a[0],tone:a[1],hint:a[2]}; };
+const pill = s => `<span class="pill t-${s.tone}">${s.label}</span>`;
+
+/* ================= 示意数据 ================= */
+const ME = '王先生', MY_FUNDER = '华融资本';
+const fresh = () => ({
+  orders:[
+    {id:'o1',no:'WO-20261114-3071',customer:ME,car:'丰田 兰德酷路泽 LC300',qty:3,color:'珍珠白',price:200000,amount:600000,deposit:180000,status:'pending_deposit',financing:false,stage:null,times:{},video:false,vins:['JTMHV05J804123451','JTMHV05J804123452','JTMHV05J804123453'],waitH:0,
+     records:[['11/14 09:12','你提交了购车需求'],['11/14 15:40','官方出具报价与采购合同'],['11/15 10:05','你已签署采购合同'],['11/15 16:20','官方内审通过，请支付保证金']]},
+    {id:'o2',no:'WO-20261002-1188',customer:ME,car:'雷克萨斯 LX600',qty:2,color:'曜石黑',price:640000,amount:1280000,deposit:384000,status:'purchasing_exporting',financing:true,caseId:'f1',stage:'ocean_in_transit',times:{ordered:'10/09',left_factory:'10/21',arrived_pol:'10/30',ocean_in_transit:'11/04'},video:true,interestC:9206.03,vins:['JTJHY00W604012881','JTJHY00W604012882'],waitH:30,
+     records:[['10/02 18:20','官方确认保证金到账'],['10/09 10:00','官方更新：已下订单'],['10/21 14:12','官方更新：车辆出厂'],['10/30 09:40','官方更新：到达出发港，车况视频已上传'],['11/04 08:15','官方更新：海运在途']]},
+    {id:'o3',no:'WO-20261115-2046',customer:'李女士',car:'比亚迪 汉 EV',qty:5,color:'雪域白',price:210000,amount:0,deposit:0,status:'pending_official',financing:false,stage:null,times:{},video:false,vins:[],waitH:5,records:[['11/15 21:03','客户提交了购车需求']]},
+    {id:'o4',no:'WO-20260918-0921',customer:ME,car:'丰田 普拉多',qty:4,color:'黑色',price:300000,amount:1200000,deposit:360000,status:'completed',financing:true,caseId:'f3',stage:'awaiting_customs',times:{ordered:'09/14',left_factory:'09/20',arrived_pol:'09/26',ocean_in_transit:'09/29',arrived_pod:'10/22',awaiting_customs:'10/25'},video:true,interestC:12880.40,vins:[],waitH:0,
+     records:[['11/12 11:00','官方确认尾款到账，订单完成']]},
+    {id:'o5',no:'WO-20261020-5530',customer:'赵总',car:'宝马 X7',qty:3,color:'矿石白',price:980000,amount:2940000,deposit:882000,status:'purchasing_exporting',financing:true,caseId:null,stage:'ordered',times:{ordered:'11/12'},video:false,vins:[],waitH:52,records:[['11/10 17:30','官方确认保证金到账']]},
+    {id:'o6',no:'WO-20261108-7712',customer:'陈先生',car:'奔驰 G500',qty:1,color:'曜岩黑',price:1800000,amount:1800000,deposit:540000,status:'pending_deposit_verify',financing:false,stage:null,times:{},video:false,vins:[],waitH:26,records:[['11/15 11:20','客户提交保证金凭证']]},
+  ],
+  cases:[
+    {id:'f1',no:'FC-20261003-01',orderId:'o2',car:'雷克萨斯 LX600',qty:2,principal:840000,status:'active',funder:MY_FUNDER,start:'10/03',days:44,interest:8100.82},
+    {id:'f2',no:'FC-20261116-02',orderId:null,car:'丰田 埃尔法',qty:2,principal:420000,status:'pending',funder:null,agree:'v1',waitH:3},
+    {id:'f3',no:'FC-20260920-03',orderId:'o4',car:'丰田 普拉多',qty:4,principal:840000,status:'pending_funder_repay_confirm',funder:MY_FUNDER,start:'09/13',days:64,interest:11783.01,repaySubmitted:'11/15 16:22'},
+    {id:'f4',no:'FC-20260801-04',orderId:null,car:'丰田 海狮',qty:6,principal:360000,status:'settled',funder:MY_FUNDER,start:'08/02',days:71,interest:5601.10},
+  ],
+  msgs:{
+    customer:[
+      {id:1,icon:'yuan',tone:'warning',t:'保证金待支付',b:'兰德酷路泽 LC300 ×3 合同已生效，请支付保证金',go:['detail','o1'],time:'11/15 16:20',unread:true},
+      {id:2,icon:'video',tone:'processing',t:'车况视频已上传',b:'雷克萨斯 LX600 到达出发港的车况视频可以查看了',go:['detail','o2'],time:'10/30 09:40',unread:true},
+      {id:3,icon:'ship',tone:'pending',t:'车辆已起运',b:'雷克萨斯 LX600 ×2 海运在途',go:['detail','o2'],time:'11/04 08:15'},
+    ],
+    official:[
+      {id:1,icon:'edit',tone:'processing',t:'新购车需求',b:'李女士提交了 比亚迪 汉 EV ×5',go:['odetail','o3'],time:'11/15 21:03',unread:true},
+      {id:2,icon:'yuan',tone:'warning',t:'保证金凭证待审核',b:'陈先生 · WO-20261108-7712',go:['review','o6'],time:'11/15 11:20',unread:true},
+    ],
+    funder:[
+      {id:1,icon:'layers',tone:'processing',t:'新投资案件',b:'丰田 埃尔法 ×2 · 本金 ¥420,000',go:['case','f2'],time:'11/16 10:02',unread:true},
+      {id:2,icon:'wallet',tone:'warning',t:'官方已提交归还本息凭证',b:'FC-20260920-03 待你确认回款',go:['case','f3'],time:'11/15 16:22',unread:true},
+    ],
+  },
+});
+
+/* ================= 状态 ================= */
+let S;
+function init(){ S = {role:'customer',stacks:{customer:[['home']],official:[['home']],funder:[['home']]},d:fresh(),seg:{},sheet:null,dlg:null,form:{}}; }
+init();
+const D = () => S.d;
+const O = id => D().orders.find(o=>o.id===id);
+const C = id => D().cases.find(c=>c.id===id);
+const cur = () => S.stacks[S.role].at(-1);
+const now = () => { const d=new Date(); return `11/16 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const fmt = n => '¥' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0 = n => '¥' + Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
+const wan = n => n>=10000 ? (n/10000).toLocaleString('en-US',{maximumFractionDigits:1})+' 万' : fmt0(n);
+const pushMsg = (role,m) => D().msgs[role].unshift({id:Date.now()+Math.random(),time:now(),unread:true,...m});
+const unread = role => D().msgs[role].filter(m=>m.unread).length;
+const finalDue = o => o.amount - o.deposit + (o.financing ? (o.interestC||0) : 0);
+
+/* ================= 外层 ================= */
+const ROLES = {customer:['客户 · 买车方','王先生','#2456D6','客'],official:['官方 · 平台运营','运营 小林','#0F2744','官'],funder:['资方 · 垫资方','华融资本','#A86A12','资']};
+function renderRoles(){
+  document.getElementById('roles').innerHTML = Object.entries(ROLES).map(([k,[n,s,c,ch]]) =>
+    `<button class="${S.role===k?'on':''}" data-role="${k}"><span class="dot" style="background:${c}">${ch}</span><span><b>${n}</b><span>${s}${unread(k)?` · ${unread(k)} 条未读`:''}</span></span></button>`).join('');
+  document.getElementById('mrole').innerHTML = `${ROLES[S.role][0].split(' ')[0]} ⇄`;
+}
+
+/* ================= 公共片段 ================= */
+function tabbar(active){
+  const tabs = {customer:[['home','首页','home'],['orders','订单','list'],['msgs','消息','msg'],['me','我的','user']],
+                official:[['home','首页','home'],['orders','工单','list'],['msgs','消息','msg'],['me','我的','user']],
+                funder:[['home','首页','home'],['cases','案件','layers'],['msgs','消息','msg'],['me','我的','user']]}[S.role];
+  const u = unread(S.role);
+  return `<nav class="tabbar">${tabs.map(([k,l,ic])=>`<button class="${active===k?'on':''}" data-tab="${k}">${I[ic]}${l}${k==='msgs'&&u?`<span class="tb">${u}</span>`:''}</button>`).join('')}</nav>`;
+}
+const navbar = (title, right='') => `<div class="nav"><button class="back" data-back>${I.left}</button><div class="ttl">${title}</div>${right?`<span class="rt">${right}</span>`:''}</div>`;
+const bell = () => `<button class="iconbtn" data-tab="msgs">${I.bell}${unread(S.role)?`<span class="badge">${unread(S.role)}</span>`:''}</button>`;
+const empty = (txt, ic='layers') => `<div class="empty">${I[ic]}<div>${txt}</div></div>`;
+const segs = (key, items, def) => { const cur = S.seg[key] ?? def; return `<div class="seg">${items.map(([k,l,n])=>`<button class="${cur===k?'on':''}" data-seg="${key}:${k}">${l}${n!=null?`<i>${n}</i>`:''}</button>`).join('')}</div>`; };
+const curSeg = (key, def) => S.seg[key] ?? def;
+function miniStage(o){
+  const idx = STAGES.indexOf(o.stage);
+  const pct = idx<0 ? 0 : Math.round((idx+0.5)/STAGES.length*100);
+  return `<div class="mini"><div class="track"><b style="width:${pct}%"></b></div><div class="lbl">${STAGES.map((s,i)=>`<span class="${i===idx?'cur':''}">${STAGE_S[s]}</span>`).join('')}</div></div>`;
+}
+function timeline(o, role){
+  const idx = STAGES.indexOf(o.stage);
+  const pos = idx<0 ? 0 : (idx/(STAGES.length-1))*100;
+  const eta = {ordered:'车辆采购中',left_factory:'正在前往出发港',arrived_pol:'等待装船',ocean_in_transit:'第 12 天 · 平台会在到港后更新',arrived_pod:'已到港，等待清关',awaiting_customs:'清关处理中'}[o.stage] || '等待平台下单';
+  return `<div class="tl-card">
+    <div class="tl-head"><div class="k">运输进度 · 由平台更新</div><div class="t">${I.ship}${o.stage?STAGE_L[o.stage]:'待下单'}</div><div style="font-size:12px;opacity:.72;margin-top:3px">${eta}</div>
+      <div class="lane"><div class="ln"></div><div class="lf" style="width:calc(${pos}% - 8px)"></div>
+        ${STAGES.map((s,i)=>`<span class="pt ${i<=idx?'d':''}" style="left:calc(4px + ${(i/(STAGES.length-1))*100}% - ${(i/(STAGES.length-1))*8}px)"></span>`).join('')}
+        <span class="shp" style="left:calc(4px + ${pos}% - ${pos/100*8}px)">${I.ship}</span></div></div>
+    <div class="tl">${STAGES.map((s,i)=>{
+      const c = i<idx?'d':i===idx?'c':'f';
+      const vid = s==='arrived_pol' && o.video ? `<div class="vid" data-act="play"><span class="pl">${I.play}</span>车况视频<em>0:48</em></div>` : '';
+      const upl = role==='official' && s==='arrived_pol' && !o.video && i<=idx ? `<button class="btn btn-sec btn-sm" style="margin-top:8px" data-act="uploadVideo:${o.id}">${I.upload} 上传车况视频</button>` : '';
+      return `<div class="tli ${c}"><span class="dt"></span><div class="tx"><b>${STAGE_L[s]}</b><span>${o.times[s] ? o.times[s] + (i===idx?' · 当前节点':'') : (i===idx+1?'下一节点':'—')}</span>${vid}${upl}</div></div>`;
+    }).join('')}</div></div>`;
+}
+
+/* ================= 客户 ================= */
+const myOrders = () => D().orders.filter(o=>o.customer===ME);
+const cAction = o => ({pending_customer_confirm:{label:'阅读并签署合同',act:`sign:${o.id}`},pending_deposit:{label:'上传保证金凭证',act:`pay:${o.id}:deposit`},pending_customer_payment:{label:'上传尾款凭证',act:`pay:${o.id}:final`}})[o.status];
+const cDue = o => o.status==='pending_deposit' ? o.deposit : o.status==='pending_customer_payment' ? finalDue(o) : 0;
+const cGroup = o => ['pending_official','pending_customer_confirm','pending_internal_review','pending_deposit','pending_deposit_verify'].includes(o.status) ? 'pending'
+  : ['purchasing_exporting','pending_customer_payment','pending_final_payment_verify'].includes(o.status) ? 'doing' : o.status==='completed' ? 'done' : 'other';
+const CWHY = {
+  pending_official:['平台正在核对你的需求并整理报价，通常 1 个工作日内完成。','平台'],
+  pending_customer_confirm:['平台已出具报价和采购合同，请阅读后签署。','你'],
+  pending_internal_review:['你已签署合同，平台正在内部审核。','平台'],
+  pending_deposit:['合同已生效。请按合同支付保证金并上传凭证，平台确认到账后开始采购。','你'],
+  pending_deposit_verify:['凭证已提交，平台正在核对到账。确认到账前，这笔金额仍计入待支付。','平台'],
+  purchasing_exporting:[null,'平台'],
+  pending_customer_payment:['车辆已到港。请支付尾款，应付金额由系统按合同与利息核算。','你'],
+  pending_final_payment_verify:['尾款凭证已提交，平台正在确认到账。','平台'],
+  completed:['订单已完成，感谢你的信任。',null],
+};
+const CSTEP = s => ({pending_official:0,pending_customer_confirm:1,pending_internal_review:1,pending_deposit:2,pending_deposit_verify:2,purchasing_exporting:3,pending_customer_payment:4,pending_final_payment_verify:4,completed:5})[s] ?? 0;
+
+function cCard(o){
+  const s = st(o,'customer');
+  const sub = o.status==='purchasing_exporting' && o.stage ? `${STAGE_L[o.stage]} · ${o.times[o.stage]} 更新` : s.hint;
+  return `<div class="card pad" data-go="detail:${o.id}"><div class="row"><div class="thumb">${I.car}</div><div class="grow"><div class="nm ell">${o.car} ×${o.qty}</div><div class="sub">${sub}</div></div>${pill(s)}</div>${o.status==='purchasing_exporting'?miniStage(o):''}</div>`;
+}
+
+const CS = {
+  home(){
+    const mine = myOrders();
+    const todos = mine.filter(cAction);
+    const t = todos[0];
+    const active = mine.filter(o=>['pending','doing'].includes(cGroup(o)) && o!==t);
+    const h = new Date().getHours(); const hi = h<12?'上午好':h<18?'下午好':'晚上好';
+    return `<div class="scroll pb-tab">
+      <div class="hdr"><div class="h1">${hi}，${ME}<small>${todos.length?`有 ${todos.length} 件事需要你处理`:'暂时没有需要你处理的事'}</small></div>${bell()}</div>
+      ${t ? `<div class="todo" data-go="detail:${t.id}"><div class="k"><span>待你处理 · ${t.no}</span>${todos.length>1?`<span>共 ${todos.length} 件</span>`:''}</div><div class="t">${cAction(t).label.replace('上传','支付').replace('凭证','')}</div><div class="m">${t.car} ×${t.qty} · ${st(t,'customer').hint}</div>
+        ${cDue(t)?`<div class="amt num">${fmt(cDue(t))}<small>${t.status==='pending_deposit'?'按合同核算':'系统核算'}</small></div>`:'<div style="height:16px"></div>'}
+        <button class="btn" data-act="${cAction(t).act}">${cAction(t).label}</button></div>`
+      : `<div class="todo-empty"><div class="ic">${I.check}</div><div class="grow"><div class="nm">都处理完了</div><div class="sub">有新的待办时会第一时间出现在这里</div></div></div>`}
+      <div class="quick">
+        <button data-go="create">${`<span class="qi">${I.plus}</span>`}我要买车</button>
+        <button data-tab="orders"><span class="qi">${I.list}</span>我的订单</button>
+        <button data-go="contracts"><span class="qi">${I.doc}</span>我的合同</button>
+        <button data-go="vouchers"><span class="qi">${I.yuan}</span>付款凭证</button>
+      </div>
+      <div class="sec"><b>进行中的订单</b><a data-tab="orders">全部 ${I.right}</a></div>
+      ${active.length ? active.map(cCard).join('') : `<div class="card">${empty('暂无其他进行中的订单','car')}</div>`}
+    </div><button class="fab" data-go="create">${I.plus}我要买车</button>${tabbar('home')}`;
+  },
+  orders(){
+    const mine = myOrders(); const cnt = g => mine.filter(o=>cGroup(o)===g).length;
+    const g = curSeg('corders','doing');
+    const list = g==='all' ? mine : mine.filter(o=>cGroup(o)===g);
+    const dep = mine.filter(o=>['pending_deposit','pending_deposit_verify'].includes(o.status)).reduce((a,o)=>a+o.deposit,0);
+    const fin = mine.filter(o=>['pending_customer_payment','pending_final_payment_verify'].includes(o.status)).reduce((a,o)=>a+finalDue(o),0);
+    return `<div class="scroll ${g==='all'?'pb-dock':'pb-tab'}" style="${g==='all'?'padding-bottom:170px':''}">
+      <div class="hdr"><div class="h1">我的订单</div>${bell()}</div>
+      ${segs('corders',[['pending','待处理',cnt('pending')],['doing','履约中',cnt('doing')],['done','已完成',cnt('done')],['all','全部',mine.length]],'doing')}
+      ${list.length ? list.map(cCard).join('') : `<div class="card">${empty('这个分类下暂无订单','list')}</div>`}
+    </div>
+    ${g==='all'?`<div class="dock" style="bottom:78px;padding-bottom:12px;border-top:1px solid var(--line)"><div class="sum">待支付订单总额<b class="num">${fmt(dep+fin)}</b></div><div style="text-align:right;font-size:12px;color:var(--t2);line-height:1.7">保证金 <span class="num">${fmt(dep)}</span><br>尾款 <span class="num">${fmt(fin)}</span></div></div>`:''}
+    ${tabbar('orders')}`;
+  },
+  detail(id){
+    const o = O(id); const s = st(o,'customer'); const step = CSTEP(o.status);
+    let [why, who] = CWHY[o.status] || ['',null];
+    if (o.status==='purchasing_exporting') why = o.stage ? `车辆${STAGE_L[o.stage]}。平台会在每个节点更新进度，到港后开放尾款支付。` : '保证金已确认到账，平台正在安排采购下单。';
+    const act = cAction(o);
+    const labels = ['需求','合同','保证金','采购运输','尾款'];
+    const fillPct = Math.min(step,4)/4*100;
+    const showTl = ['purchasing_exporting','pending_customer_payment','pending_final_payment_verify','completed'].includes(o.status);
+    const cs = o.caseId && C(o.caseId);
+    return `${navbar('订单详情')}<div class="scroll ${act?'pb-dock':''}" style="padding-bottom:${act?110:30}px">
+      <div class="hero"><div class="st c-${s.tone}">${s.label}</div><div class="why">${why}</div>
+        <div class="who">${who?`<span class="${who==='你'?'me':''}">${I.clock}现在等：${who}</span>`:''}<span>${o.no}</span></div>
+        <div class="steps"><div class="fill" style="width:calc(${fillPct}% - ${fillPct/100*28}px)"></div>${labels.map((l,i)=>`<div class="stp ${i<step?'d':i===step?'c':''}"><i></i>${l}</div>`).join('')}</div></div>
+      ${showTl ? timeline(o,'customer') : ''}
+      <details class="acc" ${o.status==='pending_official'?'open':''}><summary><span class="acc-ic">${I.car}</span><span class="st">车辆与报价</span><span class="sv">${o.qty} 台${o.amount?` · ${wan(o.amount)}`:''}</span><span class="chev">${I.right}</span></summary><div class="body">
+        <div class="kv"><span>车型</span><span>${o.car}</span></div><div class="kv"><span>颜色 / 数量</span><span>${o.color} · ${o.qty} 台</span></div>
+        ${o.vins.length?`<div class="kv"><span>车架号</span><span>${o.vins.map(v=>`<span class="vin">${v}</span>`).join('<br>')}</span></div>`:''}
+        <div class="kv"><span>${o.amount?'成交单价':'预估单价'}</span><span class="num">${fmt(o.price)}</span></div>
+        ${o.amount?`<div class="kv strong"><span>合同总额</span><span class="num">${fmt(o.amount)}</span></div>`:'<div class="kv"><span>合同总额</span><span class="muted">待平台报价</span></div>'}</div></details>
+      ${step>=1?`<details class="acc"><summary><span class="acc-ic">${I.doc}</span><span class="st">采购合同</span><span class="sv">${o.status==='pending_customer_confirm'?'待你签署':'已签署'}</span><span class="chev">${I.right}</span></summary><div class="body">
+        <div class="kv"><span>合同版本</span><span>v1 · 11/14 生成</span></div><div class="kv"><span>在线阅读</span><span style="color:var(--brand)" data-act="toast:打开合同 HTML 阅读页（演示）">查看 ›</span></div><div class="kv"><span>PDF 下载</span><span style="color:var(--brand)" data-act="toast:下载${o.status==='pending_customer_confirm'?'原版':'已签名'} PDF（演示）">下载 ›</span></div></div></details>`:''}
+      ${step>=2?`<details class="acc" ${['pending_deposit','pending_customer_payment'].includes(o.status)?'open':''}><summary><span class="acc-ic">${I.yuan}</span><span class="st">付款与凭证</span><span class="sv">${o.status==='pending_deposit'?'保证金待支付':o.status==='pending_customer_payment'?'尾款待支付':'查看'}</span><span class="chev">${I.right}</span></summary><div class="body">
+        <div class="kv"><span>应付保证金</span><span class="num">${fmt(o.deposit)}</span></div>
+        <div class="kv"><span>保证金状态</span><span>${o.status==='pending_deposit'?'<span class="c-warning">待支付</span>':o.status==='pending_deposit_verify'?'<span class="c-processing">已提交，待确认到账</span>':'<span class="c-success">已确认到账</span>'}</span></div>
+        ${step>=4||o.status==='completed'?`<div class="hr"></div><div class="kv"><span>合同余款</span><span class="num">${fmt(o.amount-o.deposit)}</span></div>${o.financing?`<div class="kv"><span>客户利息<br><small class="muted">提交尾款时冻结</small></span><span class="num">${fmt(o.interestC)}</span></div>`:''}<div class="kv strong"><span>尾款应付</span><span class="num">${fmt(finalDue(o))}</span></div>`:''}</div></details>`:''}
+      ${o.financing && showTl && o.status!=='completed' ? `<details class="acc"><summary><span class="acc-ic">${I.trend}</span><span class="st">利息</span><span class="sv num">${fmt(o.interestC)}</span><span class="chev">${I.right}</span></summary><div class="body"><div class="kv"><span>起息日</span><span>10/03</span></div><div class="kv"><span>当前累计（实时）</span><span class="num">${fmt(o.interestC)}</span></div><div class="notice" style="margin:4px 16px 8px">${I.info}<span>利息由系统按日累计，提交尾款凭证时一次性冻结，不需要逐月支付。</span></div></div></details>`:''}
+      <details class="acc"><summary><span class="acc-ic">${I.clock}</span><span class="st">业务记录</span><span class="sv">${o.records.length} 条</span><span class="chev">${I.right}</span></summary><div class="body">${o.records.slice().reverse().map(([t,x])=>`<div class="kv"><span>${t}</span><span>${x}</span></div>`).join('')}</div></details>
+      ${o.status==='completed'?`<div class="notice">${I.info}<span>订单已完成。合同与付款凭证可在“我的合同 / 付款凭证”随时查看。</span></div>`:''}
+    </div>
+    ${act?`<div class="dock">${cDue(o)?`<div class="sum">本次应付<b class="num">${fmt(cDue(o))}</b></div>`:'<div class="sum"></div>'}<button class="btn btn-pri" data-act="${act.act}">${act.label}</button></div>`:''}`;
+  },
+  create(){
+    const f = S.form; const qty = f.qty||1;
+    const vinLines = (f.vin||'').split('\n').map(x=>x.trim()).filter(Boolean).length;
+    return `${navbar('我要买车')}<div class="scroll pb-dock">
+      <div class="notice" style="margin:0 20px 12px">${I.info}<span>填写意向车型即可，平台会在 1 个工作日内报价并生成合同。</span></div>
+      <div class="card form">
+        <div class="fi"><label>品牌<em>*</em></label><input id="f-brand" placeholder="如：丰田" value="${f.brand||''}"></div>
+        <div class="fi"><label>车型<em>*</em></label><input id="f-model" placeholder="如：兰德酷路泽 LC300" value="${f.model||''}"></div>
+        <div class="fi"><label>颜色</label><input id="f-color" placeholder="同一需求共用一种颜色" value="${f.color||''}"></div>
+        <div class="fi"><label>数量<em>*</em></label><div class="stepper"><button data-act="qty:-1">−</button><span>${qty}</span><button data-act="qty:1">＋</button></div><span class="unit">台</span></div>
+        <div class="fi"><label>预估单价<em>*</em></label><input id="f-price" inputmode="decimal" placeholder="0.00" value="${f.price||''}"><span class="unit">元</span></div>
+      </div>
+      <div class="card form"><div class="fi col"><label style="width:auto">车架号 VIN <span class="muted" style="font-size:12px">选填 · 每行一个</span></label><textarea id="f-vin" placeholder="已确定车辆时可填写，行数需与数量一致">${f.vin||''}</textarea>
+        <div class="hint ${vinLines && vinLines!==qty?'err':''}">${vinLines?`已填写 ${vinLines} / ${qty} 行`:'未填写时可由平台后续补充'}</div></div></div>
+      ${f.price&&qty?`<div class="card"><div class="kv strong"><span>预估总额</span><span class="num">${fmt(Number(f.price)*qty)}</span></div></div>`:''}
+    </div><div class="dock"><div class="grow"><button class="btn btn-pri" data-act="submitReq">提交需求</button></div></div>`;
+  },
+  contracts(){
+    const list = myOrders().filter(o=>CSTEP(o.status)>=1);
+    return `${navbar('我的合同')}<div class="scroll" style="padding-bottom:30px"><div class="card lst" style="margin-top:4px">${list.map(o=>`<div class="li" data-go="detail:${o.id}"><span class="acc-ic">${I.doc}</span><div class="grow"><div class="nm ell">${o.car} ×${o.qty}</div><div class="sub">采购合同 v1 · ${o.no}</div></div>${o.status==='pending_customer_confirm'?'<span class="pill t-warning">待签署</span>':'<span class="pill t-success">已签署</span>'}</div>`).join('')||empty('暂无合同','doc')}</div></div>`;
+  },
+  vouchers(){
+    const list = myOrders().filter(o=>CSTEP(o.status)>=2);
+    return `${navbar('付款凭证')}<div class="scroll" style="padding-bottom:30px"><div class="card lst" style="margin-top:4px">${list.map(o=>{const pay=cAction(o);return `<div class="li" data-go="detail:${o.id}"><span class="acc-ic">${I.yuan}</span><div class="grow"><div class="nm ell">${o.car} ×${o.qty}</div><div class="sub">${pay?pay.label.replace('上传',''):'保证金'+(o.status==='pending_deposit_verify'?' · 待确认':' · 已确认')}</div></div><span class="amt num">${fmt0(pay?cDue(o):o.deposit)}<span class="${pay?'c-warning':o.status.includes('verify')?'c-processing':'c-success'}">${pay?'待上传':o.status.includes('verify')?'待确认':'已到账'}</span></span></div>`}).join('')||empty('暂无付款记录','yuan')}</div></div>`;
+  },
+};
+
+/* ================= 官方 ================= */
+function oQueue(){
+  const q = [];
+  D().orders.forEach(o=>{
+    const base = {o, w:o.waitH||0};
+    if (o.status==='pending_official') q.push({...base,cat:'accept',icon:'edit',tone:'processing',t:'新需求待报价',sub:`${o.customer} · ${o.car} ×${o.qty}`,btn:'报价',go:`odetail:${o.id}`});
+    if (o.status==='pending_internal_review') q.push({...base,cat:'accept',icon:'shield',tone:'processing',t:'合同待内审',sub:`${o.customer} · ${o.no}`,btn:'内审',go:`odetail:${o.id}`});
+    if (o.status==='pending_deposit_verify') q.push({...base,cat:'fund',icon:'yuan',tone:'warning',t:'保证金凭证待审核',sub:`${o.customer} · ${fmt0(o.deposit)}`,btn:'审核',go:`review:${o.id}`});
+    if (o.status==='pending_final_payment_verify') q.push({...base,cat:'fund',icon:'yuan',tone:'warning',t:'尾款凭证待审核',sub:`${o.customer} · ${fmt0(finalDue(o))}`,btn:'审核',go:`review:${o.id}`});
+    if (o.status==='purchasing_exporting' && o.financing && !o.caseId) q.push({...base,cat:'finance',icon:'layers',tone:'gold',t:'待创建融资案',sub:`${o.customer} · ${o.car} ×${o.qty}`,btn:'创建',go:`odetail:${o.id}`});
+    if (o.status==='purchasing_exporting') q.push({...base,cat:'keep',icon:'anchor',tone:'pending',t:o.stage==='awaiting_customs'?'可推送尾款':'履约节点待更新',sub:`${o.car} · 当前：${o.stage?STAGE_L[o.stage]:'待下单'}`,btn:'更新',go:`odetail:${o.id}`,w:(o.waitH||0)-24});
+    const c = o.caseId && C(o.caseId);
+    if (o.status==='completed' && c && c.status==='active') q.push({...base,cat:'finance',icon:'wallet',tone:'gold',t:'待归还资方本息',sub:`${c.no} · 本金 ${fmt0(c.principal)}`,btn:'归还',go:`odetail:${o.id}`});
+  });
+  D().cases.forEach(c=>{ if (c.status==='pending_funder_payout_verify') q.push({c,w:c.waitH||1,cat:'fund',icon:'wallet',tone:'warning',t:'资方打款凭证待审核',sub:`${c.funder} · ${fmt0(c.principal)}`,btn:'审核',go:`payreview:${c.id}`}); });
+  return q.sort((a,b)=>b.w-a.w);
+}
+const CAT = {fund:'资金审核',accept:'工单受理',finance:'垫资受理',keep:'订单维护'};
+const qRow = x => `<div class="qi" data-go="${x.go}"><span class="ic t-${x.tone}">${I[x.icon]}</span><div class="grow"><div class="nm ell" style="font-size:14px">${x.t}</div><div class="sub ell">${x.sub}</div></div><div class="rt"><button class="btn btn-dark btn-sm">${x.btn}</button>${x.w>0?`<span class="age ${x.w>=24?'late':''}">已等 ${x.w}h</span>`:''}</div></div>`;
+function oDetailAction(o){
+  const c = o.caseId && C(o.caseId);
+  switch(o.status){
+    case 'pending_official': return {pri:['报价并生成合同',`quote:${o.id}`]};
+    case 'pending_internal_review': return {pri:['内审通过',`approve:${o.id}`],sec:['驳回',`rejectReview:${o.id}`]};
+    case 'pending_deposit_verify': case 'pending_final_payment_verify': return {pri:['去审核凭证',`go:review:${o.id}`]};
+    case 'purchasing_exporting':
+      if (o.financing && !o.caseId) return {pri:['创建融资案',`createCase:${o.id}`],wait:'需先创建融资案再继续履约'};
+      if (o.stage==='awaiting_customs') return {pri:['推送尾款给客户',`pushFinal:${o.id}`],sec:['回退',`stageBack:${o.id}`]};
+      return {pri:[`推进到「${STAGE_L[STAGES[STAGES.indexOf(o.stage)+1]]}」`,`stageNext:${o.id}`],sec:o.stage?['回退',`stageBack:${o.id}`]:null};
+    case 'completed': if (c && c.status==='active') return {pri:['提交归还资方本息',`repay:${o.id}`]}; return {pri:['生成结案报表',`toast:已生成结案快照与 XLSX（演示）`],sec:null,disabled: c && c.status!=='settled', wait: c && c.status!=='settled' ? '融资案结清后才可生成结案报表':null};
+    default: return {wait:{pending_customer_confirm:'等待客户签署合同',pending_deposit:'等待客户支付保证金',pending_customer_payment:'等待客户支付尾款'}[o.status]};
+  }
+}
+const OS = {
+  home(){
+    const q = oQueue(); const cnt = k => q.filter(x=>x.cat===k).length;
+    return `<div class="scroll pb-tab">
+      <div class="hdr"><div class="h1">运营台<small>11月16日 · ${q.length} 件待处理</small></div>${bell()}</div>
+      <div class="stats">${Object.entries(CAT).map(([k,l])=>`<button class="${cnt(k)?(k==='fund'?'hot':''):'zero'}" data-seg-go="oorders:${k}"><b>${cnt(k)}</b><span>${l}</span></button>`).join('')}</div>
+      <div class="sec"><b>优先处理</b><span class="lnk">按等待时长 ↓</span></div>
+      <div class="card queue">${q.length?q.map(qRow).join(''):empty('全部处理完了','check')}</div>
+    </div>${tabbar('home')}`;
+  },
+  orders(){
+    const q = oQueue(); const k = curSeg('oorders','all');
+    const items = k==='all' ? null : q.filter(x=>x.cat===k);
+    return `<div class="scroll pb-tab"><div class="hdr"><div class="h1">工单</div>${bell()}</div>
+      ${segs('oorders',[['all','全部',D().orders.length],...Object.entries(CAT).map(([c,l])=>[c,l,q.filter(x=>x.cat===c).length])],'all')}
+      ${items ? `<div class="card queue">${items.length?items.map(qRow).join(''):empty('这个队列暂时没有待办','check')}</div>`
+      : D().orders.map(o=>{const s=st(o,'official');return `<div class="card pad" data-go="odetail:${o.id}"><div class="row"><div class="grow"><div class="nm ell">${o.customer} · ${o.car} ×${o.qty}</div><div class="sub">${o.no}${o.financing?' · <span class="gold">垫资</span>':''}</div></div>${pill(s)}</div><div class="sub" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between"><span>${o.status==='purchasing_exporting'&&o.stage?'履约：'+STAGE_L[o.stage]:s.hint}</span><span class="num">${o.amount?fmt0(o.amount):''}</span></div></div>`}).join('')}
+    </div>${tabbar('orders')}`;
+  },
+  odetail(id){
+    const o = O(id); const s = st(o,'official'); const a = oDetailAction(o)||{}; const c = o.caseId && C(o.caseId);
+    const showTl = ['purchasing_exporting','pending_customer_payment','pending_final_payment_verify','completed'].includes(o.status);
+    return `${navbar(o.no)}<div class="scroll" style="padding-bottom:120px">
+      <div class="hero"><div class="row"><div class="grow"><div class="st c-${s.tone}" style="font-size:19px">${s.label}</div><div class="why">${s.hint}</div></div>${o.financing?'<span class="pill t-gold">垫资</span>':''}</div>
+        <div class="who"><span>${I.user}${o.customer} · 138****8001</span><span>${o.car} ×${o.qty}</span></div></div>
+      ${showTl ? timeline(o,'official') : ''}
+      <details class="acc" open><summary><span class="acc-ic">${I.car}</span><span class="st">订单信息</span><span class="chev">${I.right}</span></summary><div class="body">
+        <div class="kv"><span>车型 / 颜色</span><span>${o.car} · ${o.color}</span></div><div class="kv"><span>数量</span><span>${o.qty} 台</span></div>
+        <div class="kv"><span>车架号</span><span>${o.vins.length?o.vins.map(v=>`<span class="vin">${v}</span>`).join('<br>'):'<span class="muted">客户未填写</span>'}</span></div>
+        <div class="kv"><span>${o.amount?'成交单价':'客户预估单价'}</span><span class="num">${fmt(o.price)}</span></div>${o.amount?`<div class="kv strong"><span>合同总额</span><span class="num">${fmt(o.amount)}</span></div><div class="kv"><span>保证金</span><span class="num">${fmt(o.deposit)}</span></div>`:''}</div></details>
+      ${c?`<details class="acc"><summary><span class="acc-ic">${I.layers}</span><span class="st">融资案</span><span class="sv">${c.no}</span><span class="chev">${I.right}</span></summary><div class="body"><div class="kv"><span>状态</span><span>${pill(fst(c))}</span></div><div class="kv"><span>本金</span><span class="num">${fmt(c.principal)}</span></div><div class="kv"><span>资方</span><span>${c.funder||'案池中，未承接'}</span></div>${c.status==='active'?`<div class="kv"><span>资方累计利息</span><span class="num gold">${fmt(c.interest)}</span></div>`:''}</div></details>`:''}
+      <details class="acc"><summary><span class="acc-ic">${I.clock}</span><span class="st">业务记录</span><span class="sv">${o.records.length} 条</span><span class="chev">${I.right}</span></summary><div class="body">${o.records.slice().reverse().map(([t,x])=>`<div class="kv"><span>${t}</span><span>${x.replace(/^你/,'客户')}</span></div>`).join('')}</div></details>
+    </div>
+    <div class="dock">${a.pri && !a.disabled ? `${a.sec?`<button class="btn btn-ghost" data-act="${a.sec[1]}">${a.sec[0]}</button>`:''}<div class="grow"><button class="btn btn-pri" data-act="${a.pri[1]}">${a.pri[0]}</button></div>`
+      : `<div class="wait">${I.clock}${a.wait||'暂无可执行操作'}</div>`}</div>`;
+  },
+  review(id){
+    const o = O(id); const isDep = o.status==='pending_deposit_verify'; const due = isDep ? o.deposit : finalDue(o);
+    return `${navbar(isDep?'保证金审核':'尾款审核')}<div class="scroll" style="padding-bottom:120px">
+      <div class="money"><div class="k">${I.shield}应付金额 · 服务端核算</div><div class="v num">${fmt(due).replace(/\.(\d+)$/,'<small>.$1</small>')}</div><div class="sub">${o.customer} · ${o.car} ×${o.qty} · ${o.no}</div>
+        ${!isDep?`<div class="grid"><div>合同余款<b class="num">${wan(o.amount-o.deposit)}</b></div><div>客户利息<b class="num">${o.financing?fmt0(o.interestC):'—'}</b></div><div>保证金<b class="num">${wan(o.deposit)}</b></div></div>`:''}</div>
+      <div class="sec"><b>客户凭证</b><span class="lnk">${o.records.at(-1)[0]} 提交</span></div>
+      <div class="card pad"><div class="voucher" data-act="toast:查看凭证大图（演示）">${I.doc}银行转账回单 · 点击放大</div>
+        <div class="compare"><div><span>合同状态</span><b style="color:var(--ok)">已签署 ✓</b></div><div><span>凭证版本</span><b>第 1 版</b></div></div></div>
+      <div class="notice">${I.info}<span>请核对银行到账金额与上方应付一致后确认。驳回后客户需要重新上传。</span></div>
+    </div><div class="dock"><button class="btn btn-danger" data-act="rejectPay:${o.id}">驳回</button><div class="grow"><button class="btn btn-pri" data-act="confirmPay:${o.id}">确认到账</button></div></div>`;
+  },
+  payreview(id){
+    const c = C(id);
+    return `${navbar('资方打款审核')}<div class="scroll" style="padding-bottom:120px">
+      <div class="money"><div class="k">${I.wallet}垫资本金</div><div class="v num">${fmt(c.principal).replace(/\.(\d+)$/,'<small>.$1</small>')}</div><div class="sub">${c.funder} · ${c.no} · ${c.car} ×${c.qty}</div></div>
+      <div class="sec"><b>资方打款凭证</b></div>
+      <div class="card pad"><div class="voucher" data-act="toast:查看凭证大图（演示）">${I.doc}打款回单 · 点击放大</div></div>
+      <div class="card form"><div class="fi"><label>实际打款时间<em>*</em></label><input id="payout-at" type="date" value="2026-11-16"></div></div>
+      <div class="notice">${I.info}<span>确认后融资案变为“投资中”，资方按实际打款时间起息（上海时间 15:00 日界）。</span></div>
+    </div><div class="dock"><button class="btn btn-danger" data-act="rejectPayout:${c.id}">驳回</button><div class="grow"><button class="btn btn-pri" data-act="confirmPayout:${c.id}">确认打款</button></div></div>`;
+  },
+};
+
+/* ================= 资方 ================= */
+const myCases = () => D().cases.filter(c=>c.funder===MY_FUNDER);
+const fGroup = c => ({active:'active',pending_funder_payout:'payout',pending_funder_payout_verify:'payout',pending_funder_repay_confirm:'confirm',settled:'settled'})[c.status];
+const fRow = c => { const s = fst(c);
+  const sub = c.status==='active'?`起息 ${c.start} · 第 ${c.days} 天`:c.status==='pending'?`协议 ${c.agree} · 待签署承接`:s.hint;
+  const right = c.status==='active'?`<span class="c-success num">+${fmt(c.interest)}</span>`:c.status==='settled'?`<span class="muted num">收益 ${fmt(c.interest)}</span>`:`<span class="c-${s.tone}">${s.label}</span>`;
+  return `<div class="li" data-go="case:${c.id}"><div class="grow"><div class="nm ell">${c.car} ×${c.qty}</div><div class="sub">${c.no.replace('FC-2026','FC-')} · ${sub}</div></div><div class="amt num">${fmt0(c.principal)}${right}</div></div>`; };
+const FS = {
+  home(){
+    const mine = myCases(); const pool = D().cases.filter(c=>c.status==='pending');
+    const inv = mine.filter(c=>['active','pending_funder_repay_confirm'].includes(c.status));
+    const principal = inv.reduce((a,c)=>a+c.principal,0), interest = inv.reduce((a,c)=>a+c.interest,0);
+    const confirm = mine.filter(c=>c.status==='pending_funder_repay_confirm'); const payout = mine.filter(c=>c.status==='pending_funder_payout');
+    const g = curSeg('fhome','active'); const cnt = k => mine.filter(c=>fGroup(c)===k).length;
+    const list = mine.filter(c=>fGroup(c)===g);
+    return `<div class="scroll pb-tab">
+      <div class="hdr"><div class="h1">投资总览<small>${MY_FUNDER}</small></div>${bell()}</div>
+      <div class="money"><div class="k">在投本金（人民币）</div><div class="v num">${fmt(principal).replace(/\.(\d+)$/,'<small>.$1</small>')}</div><div class="chg">${I.trend}累计利息 <b class="num">${fmt(interest)}</b></div>
+        <div class="grid"><div>计息中<b class="num">${cnt('active')} 笔</b></div><div>待确认回款<b class="num ${confirm.length?'gold':''}">${confirm.length?wan(confirm.reduce((a,c)=>a+c.principal+c.interest,0)):'—'}</b></div><div>已结清<b class="num">${cnt('settled')} 笔</b></div></div></div>
+      <div style="height:12px"></div>
+      ${confirm.map(c=>`<div class="banner warn" data-go="case:${c.id}"><span class="bi">${I.wallet}</span><span><b>待你确认回款</b><br><span class="sub">${c.car} ×${c.qty} · ${fmt(c.principal+c.interest)}</span></span><span class="go" style="color:var(--warn)">去确认${I.right}</span></div>`).join('')}
+      ${payout.map(c=>`<div class="banner warn" data-go="case:${c.id}"><span class="bi">${I.upload}</span><span><b>待上传打款凭证</b><br><span class="sub">${c.car} ×${c.qty} · ${fmt0(c.principal)}</span></span><span class="go" style="color:var(--warn)">去上传${I.right}</span></div>`).join('')}
+      ${pool.length?`<div class="banner teal" data-tab="cases"><span class="bi">${I.layers}</span><span><b style="color:var(--teal)">案池有 ${pool.length} 个可承接案件</b><br><span class="sub">本金合计 ${fmt0(pool.reduce((a,c)=>a+c.principal,0))}</span></span><span class="go" style="color:var(--teal)">去看看${I.right}</span></div>`:''}
+      <div class="sec"><b>我的投资</b></div>
+      ${segs('fhome',[['active','计息中',cnt('active')],['payout','待打款',cnt('payout')],['confirm','待确认',cnt('confirm')],['settled','已结清',cnt('settled')]],'active')}
+      <div class="card lst">${list.length?list.map(fRow).join(''):empty('暂无案件','layers')}</div>
+    </div>${tabbar('home')}`;
+  },
+  cases(){
+    const pool = D().cases.filter(c=>c.status==='pending');
+    return `<div class="scroll pb-tab"><div class="hdr"><div class="h1">案件<small>案池中的案件需签署当前协议后承接</small></div>${bell()}</div>
+      <div class="sec" style="padding-top:6px"><b>案池 · 可承接</b><span class="lnk">${pool.length} 个</span></div>
+      ${pool.length?pool.map(c=>`<div class="card pad" data-go="case:${c.id}"><div class="row"><div class="grow"><div class="nm">${c.car} ×${c.qty}</div><div class="sub">${c.no} · 协议 ${c.agree} · ${c.waitH}h 前发布</div></div><span class="pill t-processing">可承接</span></div><div class="row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div class="grow"><div class="sub" style="margin:0">垫资本金</div><div class="num" style="font-size:20px;font-weight:700">${fmt0(c.principal)}</div></div><button class="btn btn-dark btn-sm">查看并承接</button></div></div>`).join(''):`<div class="card">${empty('案池暂时没有新案件','layers')}</div>`}
+      <div class="sec"><b>我承接的</b></div><div class="card lst">${myCases().map(fRow).join('')}</div>
+    </div>${tabbar('cases')}`;
+  },
+  case(id){
+    const c = C(id); const s = fst(c);
+    const ringPct = c.status==='settled'?100:Math.min(95,Math.round((c.days||0)/90*100));
+    let body = '', dock = '';
+    if (c.status==='pending'){
+      body = `<div class="money"><div class="k">垫资本金</div><div class="v num">${fmt(c.principal).replace(/\.(\d+)$/,'<small>.$1</small>')}</div><div class="sub">${c.car} ×${c.qty} · ${c.no}</div></div>
+        <div class="card" style="margin-top:10px"><div class="kv"><span>资方协议</span><span>当前有效版本 ${c.agree}</span></div><div class="kv"><span>计息规则</span><span>按实际打款时间起息<br><small class="muted">上海时间 15:00 日界</small></span></div><div class="kv"><span>回款方式</span><span>平台在客户付清尾款后<br>一次性归还本息</span></div></div>
+        <div class="notice">${I.shield}<span>出于隐私保护，案件不展示客户身份和车架号。</span></div>`;
+      dock = `<button class="btn btn-ghost" data-act="toast:已暂不承接，该案件仍留在案池中">暂不承接</button><div class="grow"><button class="btn btn-pri" data-act="signCase:${c.id}">签署协议并承接</button></div>`;
+    } else if (c.status==='pending_funder_payout' || c.status==='pending_funder_payout_verify'){
+      body = `<div class="money"><div class="k">应打款本金</div><div class="v num">${fmt(c.principal).replace(/\.(\d+)$/,'<small>.$1</small>')}</div><div class="sub">${c.car} ×${c.qty} · ${c.no}</div></div>
+        <div class="card" style="margin-top:10px"><div class="kv"><span>协议</span><span>已签署 · ${c.agree||'v1'} ›</span></div><div class="kv"><span>收款账户</span><span>车贸司南（演示）<br><small class="muted">招商银行 ****6620</small></span></div><div class="kv"><span>状态</span><span>${pill(s)}</span></div></div>
+        <div class="notice">${I.info}<span>${c.status==='pending_funder_payout'?'打款后上传凭证即可。实际打款时间由官方审核时按到账情况填写。':'凭证已提交，官方审核通过后开始计息。'}</span></div>`;
+      dock = c.status==='pending_funder_payout' ? `<div class="grow"><button class="btn btn-pri" data-act="payout:${c.id}">上传打款凭证</button></div>` : `<div class="wait">${I.clock}等待官方审核打款凭证</div>`;
+    } else {
+      const total = c.principal + c.interest;
+      body = `<div class="money"><div class="k">${c.status==='active'?'当前本息（实时）':c.status==='settled'?'已回款本息':'官方归还本息 · 服务端核算'}</div><div class="v num ${c.status==='pending_funder_repay_confirm'?'gold':''}">${fmt(total).replace(/\.(\d+)$/,'<small>.$1</small>')}</div>
+        <div class="ring"><div class="o" style="background:conic-gradient(${c.status==='settled'?'var(--ok)':'#C98A1E'} 0 ${ringPct}%,#EEF1F5 ${ringPct}% 100%)"><div>${c.days}<small>计息天数</small></div></div>
+          <div class="kvs"><p>本金<b class="num">${fmt(c.principal)}</b></p><p>利息<b class="num gold">${fmt(c.interest)}</b></p><p>起息<b>${c.start} 15:00</b></p><p>止息<b>${c.status==='active'?'未止息':'11/15'}</b></p></div></div></div>
+        <div class="card" style="margin-top:10px">${c.status==='pending_funder_repay_confirm'?`<div class="kv"><span>归还凭证</span><span style="color:var(--brand)" data-act="toast:查看归还凭证（演示）">查看 2 张 ›</span></div><div class="kv"><span>官方提交时间</span><span>${c.repaySubmitted}</span></div>`:''}
+          <div class="kv"><span>车辆进度</span><span>${c.orderId&&O(c.orderId).stage?STAGE_L[O(c.orderId).stage]:'—'}</span></div><div class="kv"><span>案件状态</span><span>${pill(s)}</span></div></div>
+        ${c.status==='pending_funder_repay_confirm'?`<div class="notice">${I.alert}<span>确认后案件变为“已结清”，不可撤销。请先核对银行到账金额。</span></div>`:''}`;
+      dock = c.status==='pending_funder_repay_confirm' ? `<button class="btn btn-ghost" data-act="toast:已通知官方核对（演示）">金额有误</button><div class="grow"><button class="btn btn-gold" data-act="settle:${c.id}">确认已收款</button></div>` : '';
+    }
+    return `${navbar(c.no)}<div class="scroll" style="padding-bottom:${dock?120:30}px">${body}</div>${dock?`<div class="dock">${dock}</div>`:''}`;
+  },
+};
+
+/* ================= 共享页 ================= */
+const SHARED = {
+  msgs(){
+    const list = D().msgs[S.role];
+    return `<div class="scroll pb-tab"><div class="hdr"><div class="h1">消息</div>${unread(S.role)?`<button class="btn btn-sec btn-sm" data-act="readAll">全部已读</button>`:''}</div>
+      <div class="card">${list.length?list.map(m=>`<div class="msg ${m.unread?'':'read'}" data-msg="${m.id}"><span class="mi t-${m.tone}">${I[m.icon]}${m.unread?'<i></i>':''}</span><div class="grow"><div class="row" style="gap:8px"><div class="nm grow ell" style="font-size:14.5px">${m.t}</div><span class="tm">${m.time}</span></div><div class="sub ell">${m.b}</div></div></div>`).join(''):empty('暂无消息','msg')}</div>
+    </div>${tabbar('msgs')}`;
+  },
+  me(){
+    const [n,name,color,ch] = ROLES[S.role];
+    const items = {customer:[['doc','我的合同','contracts'],['yuan','付款凭证','vouchers']],official:[['report','结案报表',null]],funder:[['sign','已签协议',null],['report','收益明细',null]]}[S.role];
+    return `<div class="scroll pb-tab"><div class="hdr"><div class="h1">我的</div></div>
+      <div class="me-top"><div class="av" style="background:${color}">${ch}</div><div><div class="nm" style="font-size:18px">${name}</div><div class="sub">${n.split(' · ')[1]} · 138****8001</div></div></div>
+      <div class="card menu">${items.map(([ic,l,go])=>`<div class="mi2" ${go?`data-go="${go}"`:`data-act="toast:${l}（演示未实现）"`}>${I[ic]}${l}<span class="rv">${I.right}</span></div>`).join('')}</div>
+      <div class="card menu"><div class="mi2" data-act="toast:用户协议（演示）">${I.shield}用户协议与隐私政策<span class="rv">${I.right}</span></div><div class="mi2" data-act="switchRole">${I.swap}切换演示角色<span class="rv">${ROLES[S.role][0].split(' ')[0]}${I.right}</span></div><div class="mi2" data-act="toast:已退出（演示）" style="color:var(--bad)">${I.logout}退出登录</div></div>
+    </div>${tabbar('me')}`;
+  },
+};
+
+/* ================= Sheets ================= */
+const SHEETS = {
+  pay([id,kind]){
+    const o = O(id); const isDep = kind==='deposit'; const due = isDep ? o.deposit : finalDue(o); const has = S.form.uploaded;
+    return {title:isDep?'上传保证金凭证':'上传尾款凭证', body:`
+      <div class="breakdown">${isDep?`<div class="kv"><span>合同总额</span><span class="num">${fmt(o.amount)}</span></div><div class="kv"><span>保证金比例</span><span>30%</span></div>`
+        :`<div class="kv"><span>合同余款</span><span class="num">${fmt(o.amount-o.deposit)}</span></div>${o.financing?`<div class="kv"><span>客户利息（提交时冻结）</span><span class="num">${fmt(o.interestC)}</span></div>`:''}`}
+        <div class="kv strong"><span>本次应付</span><span class="num">${fmt(due)}</span></div></div>
+      <div class="upload ${has?'has':''}" data-act="fakeUpload">${has?I.check+'已选择：转账回单.jpg（点击更换）':I.upload+'上传银行转账回单 / 截图'}</div>
+      <div class="notice" style="margin:12px 0 0">${I.info}<span>提交后由平台核对到账。金额以系统核算为准，确认到账前仍计入待支付。</span></div>`,
+      foot:`<button class="btn btn-sec" data-act="closeSheet">取消</button><button class="btn btn-pri" ${has?'':'disabled'} data-act="submitPay:${id}:${kind}">提交凭证</button>`};
+  },
+  sign([id]){
+    const o = O(id); const ok = S.form.agree;
+    return {title:'签署采购合同', body:`<div class="doc"><b>车辆采购合同（v1）</b><br>甲方：${ME}　乙方：车贸司南<br>标的：${o.car} × ${o.qty} 台，颜色 ${o.color}<br>合同总额：<b>${fmt(o.amount)}</b><br>保证金：合同总额 30%，即 <b>${fmt(o.deposit)}</b>，于合同生效后支付……<br><br>（完整条款请在合同阅读页查看）</div>
+      <div class="chk ${ok?'on':''}" data-act="toggleAgree"><i></i><span>我已完整阅读并同意《车辆采购合同》全部条款</span></div>`,
+      foot:`<button class="btn btn-sec" data-act="toast:打开合同 HTML 阅读页（演示）">阅读全文</button><button class="btn btn-pri" ${ok?'':'disabled'} data-act="doSign:${id}">确认签署</button>`};
+  },
+  quote([id]){
+    const o = O(id); const price = S.form.qprice ?? o.price;
+    return {title:'报价并生成合同', body:`<div class="card form" style="margin:0;background:var(--gray-soft)">
+      <div class="fi"><label>车型</label><span>${o.car} ×${o.qty}</span></div>
+      <div class="fi"><label>成交单价<em>*</em></label><input id="q-price" inputmode="decimal" value="${price}"><span class="unit">元</span></div>
+      <div class="fi"><label>保证金比例</label><span>30%</span></div></div>
+      <div class="breakdown"><div class="kv"><span>合同总额</span><span class="num">${fmt(price*o.qty)}</span></div><div class="kv"><span>保证金</span><span class="num">${fmt(price*o.qty*.3)}</span></div></div>`,
+      foot:`<button class="btn btn-sec" data-act="closeSheet">取消</button><button class="btn btn-pri" data-act="doQuote:${id}">生成合同并发给客户</button>`};
+  },
+  signCase([id]){
+    const c = C(id); const ok = S.form.agree;
+    return {title:'签署资方协议', body:`<div class="doc"><b>垫资合作协议（${c.agree}）</b><br>垫资本金：<b>${fmt(c.principal)}</b><br>起息：以官方确认的实际打款时间为准，按上海时间 15:00 日界计算<br>回款：客户付清尾款后，平台一次性归还本息，资方确认收款后结清……</div>
+      <div class="chk ${ok?'on':''}" data-act="toggleAgree"><i></i><span>我已阅读并同意协议，签署后即承接本案件</span></div>`,
+      foot:`<button class="btn btn-sec" data-act="closeSheet">取消</button><button class="btn btn-pri" ${ok?'':'disabled'} data-act="doSignCase:${id}">签署并承接</button>`};
+  },
+  payout([id]){
+    const c = C(id); const has = S.form.uploaded;
+    return {title:'上传打款凭证', body:`<div class="breakdown"><div class="kv strong"><span>应打款本金</span><span class="num">${fmt(c.principal)}</span></div></div>
+      <div class="upload ${has?'has':''}" data-act="fakeUpload">${has?I.check+'已选择：打款回单.pdf':I.upload+'上传打款回单'}</div>`,
+      foot:`<button class="btn btn-sec" data-act="closeSheet">取消</button><button class="btn btn-pri" ${has?'':'disabled'} data-act="doPayout:${id}">提交凭证</button>`};
+  },
+  createCase([id]){
+    const o = O(id);
+    return {title:'创建融资案', body:`<div class="breakdown"><div class="kv"><span>工单</span><span>${o.no}</span></div><div class="kv"><span>车辆</span><span>${o.car} ×${o.qty}</span></div><div class="kv"><span>合同总额</span><span class="num">${fmt(o.amount)}</span></div><div class="kv strong"><span>垫资本金</span><span class="num">${fmt(o.amount-o.deposit)}</span></div></div>
+      <div class="notice" style="margin:4px 0 0">${I.info}<span>创建后将生成资方协议 v1，并进入开放案池等待资方签署承接。</span></div>`,
+      foot:`<button class="btn btn-sec" data-act="closeSheet">取消</button><button class="btn btn-pri" data-act="doCreateCase:${id}">创建并发布到案池</button>`};
+  },
+  video(){
+    return {title:'车况视频 · 到达出发港', body:`<div style="height:200px;border-radius:14px;background:linear-gradient(135deg,#25476F,#0F2744);display:flex;align-items:center;justify-content:center;color:#fff;flex-direction:column;gap:8px"><span class="vid" style="width:auto;height:auto;background:none;margin:0"><span class="pl" style="width:56px;height:56px">${I.play}</span></span><span style="font-size:12px;opacity:.7">演示占位 · 正式版使用短时签名地址播放</span></div>`,
+      foot:`<button class="btn btn-sec" data-act="closeSheet" style="flex:1">关闭</button>`};
+  },
+};
+
+/* ================= 渲染 ================= */
+const app = document.getElementById('app');
+function render(){
+  const [s, ...args] = cur();
+  const reg = {customer:CS,official:OS,funder:FS}[S.role];
+  const fn = reg[s] || SHARED[s];
+  let html = fn(args.length>1?args:args[0]);
+  if (S.sheet){ const sh = SHEETS[S.sheet[0]](S.sheet.slice(1)); html += `<div class="mask" data-act="closeSheet"></div><div class="sheet"><div class="grab"></div><div class="sh"><b>${sh.title}</b></div><div class="sb">${sh.body}</div><div class="sf">${sh.foot}</div></div>`; }
+  if (S.dlg){ const d = S.dlg; html += `<div class="mask dlg-mask"></div><div class="dlg"><b>${d.title}</b><p>${d.body}</p>${d.input?`<input class="dinput" id="dlg-in" placeholder="${d.input}" style="margin:-6px 0 16px">`:''}<div class="bt"><button class="btn btn-sec" data-act="dlgNo">取消</button><button class="btn ${d.danger?'btn-danger':'btn-pri'}" data-act="dlgOk">${d.ok}</button></div></div>`; }
+  const sc = app.querySelector('.scroll'); const y = sc && S._keep ? sc.scrollTop : 0;
+  app.innerHTML = html;
+  const nsc = app.querySelector('.scroll'); if (nsc && S._keep) nsc.scrollTop = y; S._keep = false;
+  document.getElementById('sbar').classList.toggle('dark', false);
+  renderRoles();
+  location.replace('#' + S.role + '/' + cur().join('/'));
+}
+function toast(t, ok=true){ const el = document.createElement('div'); el.className='toast'; el.innerHTML = (ok?I.check:'')+t; document.querySelector('.device').appendChild(el); setTimeout(()=>el.remove(),1700); }
+const go = (...a) => { S.stacks[S.role].push(a); S.form = {}; render(); };
+const back = () => { const st = S.stacks[S.role]; if (st.length>1) st.pop(); S.form = {}; render(); };
+const tab = t => { S.stacks[S.role] = [[t]]; render(); };
+const sheet = (...a) => { S.sheet = a; S.form = {}; render(); };
+const closeSheet = () => { S.sheet = null; S.form = {}; S._keep = true; render(); };
+const confirmDlg = d => { S.dlg = d; S._keep = true; render(); };
+const keep = () => { S._keep = true; render(); };
+
+/* ================= 业务动作（模拟） ================= */
+const A = {
+  pay:(id,kind)=>sheet('pay',id,kind),
+  sign:id=>sheet('sign',id),
+  fakeUpload:()=>{ S.form.uploaded = true; keep(); },
+  toggleAgree:()=>{ S.form.agree = !S.form.agree; keep(); },
+  closeSheet,
+  submitPay:(id,kind)=>{ const o=O(id); o.status = kind==='deposit'?'pending_deposit_verify':'pending_final_payment_verify'; o.waitH=0;
+    o.records.push([now(), kind==='deposit'?'你提交了保证金凭证':'你提交了尾款凭证，客户利息已冻结']);
+    pushMsg('official',{icon:'yuan',tone:'warning',t:kind==='deposit'?'保证金凭证待审核':'尾款凭证待审核',b:`${o.customer} · ${o.no}`,go:['review',id]});
+    S.sheet=null; S.form={}; render(); toast('已提交，等待平台确认到账'); },
+  doSign:id=>{ const o=O(id); o.status='pending_internal_review'; o.records.push([now(),'你已签署采购合同']); S.sheet=null; render(); toast('签署成功，平台审核中'); },
+  qty:d=>{ S.form.qty = Math.max(1,(S.form.qty||1)+Number(d)); saveForm(); keep(); },
+  submitReq:()=>{ saveForm(); const f=S.form; if(!f.brand||!f.model||!f.price){ toast('请填写品牌、车型和预估单价',false); return; }
+    const qty=f.qty||1, vins=(f.vin||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    if (vins.length && vins.length!==qty){ toast(`车架号行数需等于数量（${qty}）`,false); return; }
+    const id='o'+Date.now(); D().orders.unshift({id,no:`WO-20261116-${String(Math.floor(Math.random()*9000)+1000)}`,customer:ME,car:`${f.brand} ${f.model}`,qty,color:f.color||'未指定',price:Number(f.price),amount:0,deposit:0,status:'pending_official',financing:false,stage:null,times:{},video:false,vins,waitH:0,records:[[now(),'你提交了购车需求']]});
+    pushMsg('official',{icon:'edit',tone:'processing',t:'新购车需求',b:`${ME}提交了 ${f.brand} ${f.model} ×${qty}`,go:['odetail',id]});
+    S.stacks.customer=[['home'],['detail',id]]; S.form={}; render(); toast('需求已提交'); },
+  quote:id=>sheet('quote',id),
+  doQuote:id=>{ const o=O(id); const p=Number(document.getElementById('q-price').value)||o.price; o.price=p; o.amount=p*o.qty; o.deposit=Math.round(o.amount*.3); o.status='pending_customer_confirm'; o.records.push([now(),'官方出具报价与采购合同']);
+    if (o.customer===ME) pushMsg('customer',{icon:'doc',tone:'warning',t:'合同待签署',b:`${o.car} ×${o.qty} 的报价和合同已出具`,go:['detail',id]});
+    S.sheet=null; render(); toast('合同已发送给客户'); },
+  approve:id=>confirmDlg({title:'内审通过？',body:'通过后客户将收到保证金支付提醒。',ok:'通过',fn:()=>{ const o=O(id); o.status='pending_deposit'; o.records.push([now(),'官方内审通过，请支付保证金']); if(o.customer===ME) pushMsg('customer',{icon:'yuan',tone:'warning',t:'保证金待支付',b:`${o.car} ×${o.qty} 合同已生效`,go:['detail',id]}); toast('已通过内审'); }}),
+  rejectReview:id=>confirmDlg({title:'驳回内审',body:'工单将退回至“待确认需求”，需重新报价。',ok:'驳回',danger:true,input:'驳回原因（必填）',fn:()=>{ const o=O(id); o.status='pending_official'; o.records.push([now(),'官方内审驳回']); toast('已驳回'); }}),
+  confirmPay:id=>confirmDlg({title:'确认到账？',body:'请确认银行实际到账金额与应付一致。确认后不可撤销。',ok:'确认到账',fn:()=>{ const o=O(id);
+    if (o.status==='pending_deposit_verify'){ o.status='purchasing_exporting'; o.records.push([now(),'官方确认保证金到账']); if(o.customer===ME) pushMsg('customer',{icon:'check',tone:'success',t:'保证金已确认到账',b:`${o.car} ×${o.qty} 开始采购`,go:['detail',id]}); }
+    else { o.status='completed'; o.records.push([now(),'官方确认尾款到账，订单完成']); if(o.customer===ME) pushMsg('customer',{icon:'check',tone:'success',t:'订单已完成',b:`${o.car} ×${o.qty} 尾款已确认`,go:['detail',id]}); }
+    S.stacks.official.pop(); toast('已确认到账'); }}),
+  rejectPay:id=>confirmDlg({title:'驳回凭证',body:'客户需要重新上传凭证。',ok:'驳回',danger:true,input:'驳回原因（必填，会展示给客户）',fn:()=>{ const o=O(id); const r=document.getElementById('dlg-in')?.value||'凭证不清晰';
+    o.status = o.status==='pending_deposit_verify'?'pending_deposit':'pending_customer_payment'; o.records.push([now(),`官方驳回凭证：${r}`]);
+    if(o.customer===ME) pushMsg('customer',{icon:'alert',tone:'danger',t:'凭证被驳回',b:r,go:['detail',id]}); S.stacks.official.pop(); toast('已驳回'); }}),
+  stageNext:id=>{ const o=O(id); const n=STAGES[STAGES.indexOf(o.stage)+1]; o.stage=n; o.times[n]='11/16'; o.records.push([now(),`官方更新：${STAGE_L[n]}`]);
+    if(o.customer===ME) pushMsg('customer',{icon:'ship',tone:'processing',t:`车辆${STAGE_L[n]}`,b:`${o.car} ×${o.qty}`,go:['detail',id]}); keep(); toast(`已更新为「${STAGE_L[n]}」`); },
+  stageBack:id=>confirmDlg({title:'回退履约节点？',body:'回退不会改变主工单状态，客户会看到更新后的进度。',ok:'回退',danger:true,fn:()=>{ const o=O(id); delete o.times[o.stage]; o.stage = STAGES[STAGES.indexOf(o.stage)-1]||null; toast('已回退'); }}),
+  pushFinal:id=>confirmDlg({title:'推送尾款给客户？',body:'客户将看到尾款支付入口，应付金额由服务端核算。',ok:'推送',fn:()=>{ const o=O(id); o.status='pending_customer_payment'; o.records.push([now(),'官方推送尾款']); if(o.customer===ME) pushMsg('customer',{icon:'yuan',tone:'warning',t:'尾款待支付',b:`${o.car} ×${o.qty} 已到港`,go:['detail',id]}); toast('已推送尾款'); }}),
+  uploadVideo:id=>{ const o=O(id); o.video=true; o.records.push([now(),'官方上传车况视频']); if(o.customer===ME) pushMsg('customer',{icon:'video',tone:'processing',t:'车况视频已上传',b:`${o.car} 的车况视频可以查看了`,go:['detail',id]}); keep(); toast('视频已上传，客户可见'); },
+  play:()=>sheet('video'),
+  createCase:id=>sheet('createCase',id),
+  doCreateCase:id=>{ const o=O(id); const cid='f'+Date.now(); D().cases.unshift({id:cid,no:`FC-20261116-${String(D().cases.length+1).padStart(2,'0')}`,orderId:id,car:o.car,qty:o.qty,principal:o.amount-o.deposit,status:'pending',funder:null,agree:'v1',waitH:0}); o.caseId=cid; o.records.push([now(),'官方创建融资案并发布到案池']);
+    pushMsg('funder',{icon:'layers',tone:'processing',t:'新投资案件',b:`${o.car} ×${o.qty} · 本金 ${fmt0(o.amount-o.deposit)}`,go:['case',cid]}); S.sheet=null; render(); toast('已发布到案池'); },
+  repay:id=>confirmDlg({title:'提交归还资方本息？',body:`请先上传归还凭证。系统将按资方起息日核算本息并冻结。`,ok:'上传并提交',fn:()=>{ const o=O(id); const c=C(o.caseId); c.status='pending_funder_repay_confirm'; c.repaySubmitted=now(); o.records.push([now(),'官方提交归还资方本息凭证']);
+    pushMsg('funder',{icon:'wallet',tone:'warning',t:'官方已提交归还本息凭证',b:`${c.no} 待你确认回款`,go:['case',c.id]}); toast('已提交，等待资方确认'); }}),
+  signCase:id=>sheet('signCase',id),
+  doSignCase:id=>{ const c=C(id); c.status='pending_funder_payout'; c.funder=MY_FUNDER; S.sheet=null; S.stacks.funder=[['home'],['case',id]]; render(); toast('签署成功，案件已承接'); },
+  payout:id=>sheet('payout',id),
+  doPayout:id=>{ const c=C(id); c.status='pending_funder_payout_verify'; c.waitH=0; pushMsg('official',{icon:'wallet',tone:'warning',t:'资方打款凭证待审核',b:`${c.funder} · ${fmt0(c.principal)}`,go:['payreview',id]}); S.sheet=null; render(); toast('已提交，等待官方审核'); },
+  confirmPayout:id=>{ const v=document.getElementById('payout-at').value; if(!v){ toast('请填写实际打款时间',false); return; }
+    confirmDlg({title:'确认资方打款？',body:`资方将从 ${v.slice(5).replace('-','/')} 开始计息。`,ok:'确认',fn:()=>{ const c=C(id); c.status='active'; c.start=v.slice(5).replace('-','/'); c.days=0; c.interest=0; pushMsg('funder',{icon:'check',tone:'success',t:'打款已确认，开始计息',b:`${c.car} ×${c.qty}`,go:['case',id]}); S.stacks.official.pop(); toast('已确认，资方开始计息'); }}); },
+  rejectPayout:id=>confirmDlg({title:'驳回打款凭证',body:'资方需要重新上传。',ok:'驳回',danger:true,input:'驳回原因',fn:()=>{ const c=C(id); c.status='pending_funder_payout'; pushMsg('funder',{icon:'alert',tone:'danger',t:'打款凭证被驳回',b:document.getElementById('dlg-in')?.value||'请重新上传',go:['case',id]}); S.stacks.official.pop(); toast('已驳回'); }}),
+  settle:id=>confirmDlg({title:'确认已收到回款？',body:`确认后案件结清，不可撤销。`,ok:'确认收款',fn:()=>{ const c=C(id); c.status='settled'; toast('案件已结清'); }}),
+  readAll:()=>{ D().msgs[S.role].forEach(m=>m.unread=false); render(); },
+  switchRole:()=>{ const r=['customer','official','funder']; setRole(r[(r.indexOf(S.role)+1)%3]); },
+  toast:(...t)=>toast(t.join(':'),false),
+  dlgNo:()=>{ S.dlg=null; S._keep=true; render(); },
+  dlgOk:()=>{ const d=S.dlg; if(d.input && !document.getElementById('dlg-in').value.trim()){ document.getElementById('dlg-in').style.borderColor='var(--bad)'; return; } d.fn(); S.dlg=null; S._keep=true; render(); },
+  go:(...a)=>go(...a),
+};
+function saveForm(){ ['brand','model','color','price','vin'].forEach(k=>{ const el=document.getElementById('f-'+k); if(el) S.form[k]=el.value; }); }
+function setRole(r){ S.role=r; S.sheet=null; S.dlg=null; S.form={}; render(); }
+
+/* ================= 事件委托 ================= */
+document.addEventListener('click', e=>{
+  const r = e.target.closest('[data-role]'); if (r) return setRole(r.dataset.role);
+  if (e.target.closest('#mrole')) return A.switchRole();
+  if (e.target.closest('#reset')) { const role=S.role; init(); S.role=role; render(); return toast('已重置'); }
+  const el = e.target.closest('[data-act],[data-go],[data-tab],[data-back],[data-seg],[data-seg-go],[data-msg]');
+  if (!el || !app.contains(el)) return;
+  if (el.dataset.act){ e.stopPropagation(); const [k,...a]=el.dataset.act.split(':'); A[k]?.(...a); return; }
+  if (el.dataset.back!==undefined) return back();
+  if (el.dataset.tab) return tab(el.dataset.tab);
+  if (el.dataset.go) return go(...el.dataset.go.split(':'));
+  if (el.dataset.seg){ const [k,v]=el.dataset.seg.split(':'); S.seg[k]=v; return keep(); }
+  if (el.dataset.segGo){ const [k,v]=el.dataset.segGo.split(':'); S.seg[k]=v; return tab('orders'); }
+  if (el.dataset.msg){ const m=D().msgs[S.role].find(x=>String(x.id)===el.dataset.msg); m.unread=false; return go(...m.go); }
+});
+document.addEventListener('input', e=>{ if (e.target.id==='f-vin'||e.target.id==='f-price'){ saveForm(); const pos=e.target.selectionStart; const id=e.target.id; keep(); const n=document.getElementById(id); n.focus(); n.setSelectionRange(pos,pos); }
+  if (e.target.id==='q-price'){ S.form.qprice=Number(e.target.value)||0; const pos=e.target.selectionStart; keep(); const n=document.getElementById('q-price'); n.focus(); n.setSelectionRange(pos,pos); } });
+
+/* ================= 启动 ================= */
+function layout(){ document.body.classList.toggle('mobile', window.innerWidth < 640); }
+window.addEventListener('resize', layout); layout();
+(function boot(){ const h = location.hash.slice(1).split('/').filter(Boolean); if (h[0] && ROLES[h[0]]){ S.role=h[0]; if (h[1] && h[1]!=='home') S.stacks[h[0]] = ['home','orders','msgs','me','cases'].includes(h[1]) ? [h.slice(1)] : [['home'], h.slice(1)]; } render(); })();
+</script>
+</body>
+</html>
