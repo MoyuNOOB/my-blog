@@ -2,7 +2,7 @@
 
 Moyu 的个人项目档案：把复杂的贸易业务做成可运行、可验收的软件。
 
-线上页面（启用 GitHub Pages 后）：<https://moyunoob.github.io/my-blog/>
+线上页面：<https://moyunoob.github.io/my-blog/>
 
 ## 项目
 
@@ -26,6 +26,8 @@ python3 -m http.server 8080
 ```
 
 然后访问 <http://127.0.0.1:8080/>。完整演示位于 `demos/`，请与首页一起保留。
+
+GitHub Pages 已配置为从 `main` 分支根目录自动发布；推送到 `main` 后会自动重新构建。
 
 ## 说明
 
